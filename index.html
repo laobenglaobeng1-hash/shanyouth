@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shan Youth 5.1</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Shan", "Noto Sans Myanmar", "PingFang SC", sans-serif; }
+    html, body { height: 100%; background: #ededed; color: #191919; overflow: hidden; }
+    .app { display: flex; flex-direction: column; height: 100%; max-width: 480px; margin: 0 auto; background: #ededed; }
+    .auth-screen { position: fixed; inset: 0; background: #fff; z-index: 200; display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; overflow-y: auto; }
+    .auth-screen.hidden { display: none; }
+    .auth-top { background: #07c160; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; color: #fff; }
+    .auth-box { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .auth-logo { font-size: 44px; text-align: center; margin-bottom: 6px; }
+    .auth-title { font-size: 19px; font-weight: bold; text-align: center; color: #07c160; margin-bottom: 16px; }
+    .step-tag { background: #e8f8f0; color: #07c160; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 12px; align-self: center; margin-bottom: 12px; }
+    .field-label { font-size: 12px; color: #555; margin-bottom: 4px; font-weight: bold; }
+    .req { color: #fa5151; }
+    .auth-input { width: 100%; padding: 11px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; margin-bottom: 12px; outline: none; }
+    .code-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .code-row input { flex: 1; margin-bottom: 0; }
+    .code-btn { background: #0f172a; color: #fff; border: none; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+    .auth-btn { width: 100%; padding: 12px; background: #07c160; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; margin-top: 4px; }
+    .link-row { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; color: #07c160; font-weight: bold; }
+    .avatar-picker { width: 82px; height: 82px; border-radius: 50%; background: #f2f4f7; border: 2px dashed #07c160; margin: 10px auto 14px; display: flex; align-items: center; justify-content: center; font-size: 36px; overflow: hidden; }
+    .avatar-picker img { width: 100%; height: 100%; object-fit: cover; }
+    .header { background: #07c160; color: #fff; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .header h1 { font-size: 15px; font-weight: 700; }
+    .lang-bar { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
+    .lang-btn { background: rgba(255,255,255,0.22); border: none; color: #fff; font-size: 11px; padding: 4px 5px; border-radius: 5px; display: inline-flex; align-items: center; gap: 3px; }
+    .lang-btn.active { background: #fff; color: #07c160; font-weight: bold; }
+    .shan-flag { width: 15px; height: 10px; border-radius: 1px; display: inline-block; flex-shrink: 0; }
+    .ai-banner { background: #0f172a; color: #fff; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .mode-btn { background: #07c160; color: #fff; border: none; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }.main { flex: 1; overflow-y: auto; padding: 12px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .msg { display: flex; margin-bottom: 12px; align-items: flex-start; }
+    .msg.me { flex-direction: row-reverse; }
+    .avatar { width: 38px; height: 38px; border-radius: 6px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar.ai { background: #0f172a; color: #38bdf8; border: 1px solid #38bdf8; }
+    .b-wrap { max-width: 74%; margin: 0 8px; }
+    .name { font-size: 11px; color: #888; margin-bottom: 2px; }
+    .msg.me .name { text-align: right; }
+    .bubble { background: #fff; padding: 9px 12px; border-radius: 8px; font-size: 14px; line-height: 1.45; word-break: break-word; }
+    .msg.me .bubble { background: #95ec69; }
+    .msg.ai-msg .bubble { background: #e0f2fe; border: 1px solid #bae6fd; color: #0c4a6e; }
+    .bubble img { max-width: 150px; border-radius: 6px; display: block; }
+    .sticker { font-size: 44px; padding: 4px; }
+    .footer-wrap { background: #f7f7f7; border-top: 1px solid #dcdcdc; flex-shrink: 0; }
+    .input-bar { display: flex; align-items: center; gap: 6px; padding: 7px 8px; }
+    .icon-btn { width: 30px; height: 30px; border: none; background: transparent; font-size: 21px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .input-bar input { flex: 1; background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 7px 10px; font-size: 14px; outline: none; }
+    .send-btn { background: #07c160; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: bold; display: none; }
+    .panel { display: none; padding: 12px; border-top: 1px solid #e5e5e5; background: #f7f7f7; }
+    .panel.show { display: grid; }
+    .emoji-grid { grid-template-columns: repeat(6, 1fr); gap: 8px; text-align: center; font-size: 26px; }
+    .plus-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; }
+    .plus-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #555; gap: 4px; }
+    .plus-box { width: 48px; height: 48px; background: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .card { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .friend-row { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #fff; border-radius: 8px; margin-bottom: 8px; }
+    .set-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+    .tabbar { height: 54px; background: #f7f7f7; border-top: 1px solid #dcdcdc; display: flex; flex-shrink: 0; }
+    .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; color: #666; }
+    .tab.active { color: #07c160; font-weight: bold; }
+    .tab span { font-size: 18px; margin-bottom: 1px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 99; flex-direction: column; align-items: center; justify-content: space-between; padding: 60px 20px; color: #fff; }
+    .modal.show { display: flex; }
+    .hangup { width: 60px; height: 60px; border-radius: 50%; background: #fa5151; border: none; color: #fff; font-size: 24px; }<body>
+<div class="auth-screen" id="authScreen">
+  <div class="auth-top">
+    <b style="font-size:14px;">Shan Youth 5.1</b>
+    <div class="lang-bar">
+      <button class="lang-btn" onclick="setLang('shn', this)"><svg class="shan-flag" viewBox="0 0 30 20"><rect width="30" height="6.7" fill="#FECB00"/><rect y="6.7" width="30" height="6.6" fill="#34B233"/><rect y="13.3" width="30" height="6.7" fill="#EA2839"/><circle cx="15" cy="10" r="5.2" fill="#FFF"/></svg>တႆး</button>
+      <button class="lang-btn" onclick="setLang('my', this)">🇲🇲မြန်မာ</button>
+      <button class="lang-btn active" onclick="setLang('zh', this)">🇨🇳中文</button>
+      <button class="lang-btn" onclick="setLang('en', this)">🇬🇧EN</button>
+      <button class="lang-btn" onclick="setLang('th', this)">🇹🇭ไทย</button>
+    </div>
+  </div>
+  <div class="auth-box" id="view-login">
+    <div class="auth-logo">💬</div>
+    <div class="auth-title" id="tLoginTitle">安全密码登录</div>
+    <div class="field-label" id="tAccLbl">手机号码 / 谷歌邮箱 (Gmail) *</div>
+    <input type="text" class="auth-input" id="loginAccountInput" placeholder="+95... / Gmail" />
+    <div class="field-label" id="tPassLbl">登录安全密码 (Password) *</div>
+    <input type="password" class="auth-input" id="loginPwdInput" placeholder="••••••" />
+    <button class="auth-btn" id="tLoginBtn" onclick="handleLogin()">立即登录</button>
+    <div class="link-row">
+      <span id="tGoReg" onclick="showAuthView('view-reg1')">新用户谷歌注册 (Google) ➔</span>
+      <span id="tGoForgot" onclick="showAuthView('view-forgot')" style="color:#666;">忘记密码？</span>
+    </div>
+  </div>
+  <div class="auth-box" id="view-forgot" style="display:none;">
+    <div class="auth-title" id="tForgotTitle">验证码找回密码</div>
+    <div class="field-label">Gmail / Phone *</div>
+    <div class="code-row">
+      <input type="text" class="auth-input" id="forgotTarget" placeholder="Gmail / +95..." />
+      <button class="code-btn" id="tSendCode1" onclick="sendMockCode('forgot')">获取验证码</button>
+    </div>
+    <div class="field-label">Code *</div>
+    <input type="number" class="auth-input" id="forgotCodeInput" placeholder="6-digit Code" />
+    <div class="field-label">New Password *</div>
+    <input type="password" class="auth-input" id="forgotNewPwd" placeholder="••••••" />
+    <button class="auth-btn" id="tResetBtn" onclick="handleResetPwd()">验证并重置密码</button>
+    <div class="link-row"><span id="tBackLogin1" onclick="showAuthView('view-login')">← 返回登录</span></div>
+  </div>
+  </style>
+</head><div class="auth-box" id="view-reg1" style="display:none;">
+    <div class="step-tag">Step 1 / 3 · Google Gmail</div>
+    <div class="auth-title" id="tRegTitle">使用 Google 账号注册</div>
+    <div class="field-label">Google Gmail *</div>
+    <div class="code-row">
+      <input type="email" class="auth-input" id="regGmail" placeholder="example@gmail.com" />
+      <button class="code-btn" id="tSendCode2" onclick="sendMockCode('reg')">发送谷歌验证码</button>
+    </div>
+    <div class="field-label">Google Code *</div>
+    <input type="number" class="auth-input" id="regGmailCode" placeholder="6-digit Google Code" />
+    <button class="auth-btn" id="tNext1" onclick="verifyGmailStep()">验证并下一步 ➔</button>
+    <div class="link-row"><span id="tBackLogin2" onclick="showAuthView('view-login')">← 返回登录</span></div>
+  </div>
+  <div class="auth-box" id="view-reg2" style="display:none;">
+    <div class="step-tag" style="background:#ffe4e6;color:#e11d48;">Step 2 / 3 · Required Info</div>
+    <div class="field-label" id="tNameLbl">名字 / 昵称 (Name) *</div>
+    <input type="text" class="auth-input" id="regName" placeholder="Lao Beng" />
+    <div class="field-label" id="tBirthLbl">出生日期 (Birthday) *</div>
+    <input type="date" class="auth-input" id="regBirth" value="2002-05-15" />
+    <div class="field-label" id="tPhoneLbl">绑定手机号码 (Phone) *</div>
+    <input type="tel" class="auth-input" id="regPhone" placeholder="+95 9xxxxxxxxx" />
+    <div class="field-label" id="tSetPwdLbl">设置安全密码 (Password) *</div>
+    <input type="password" class="auth-input" id="regPwd" placeholder="••••••" />
+    <button class="auth-btn" id="tNext2" onclick="verifyInfoStep()">保存资料并下一步 ➔</button>
+  </div>
+  <div class="auth-box" id="view-reg3" style="display:none;">
+    <div class="step-tag">Step 3 / 3 · Avatar (Optional)</div>
+    <div class="auth-title" id="tAvatarTitle">添加你的专属头像</div>
+    <div class="avatar-picker" id="regAvatarPreview" onclick="document.getElementById('regAvatarFile').click()">📷</div>
+    <input type="file" id="regAvatarFile" accept="image/*" style="display:none" onchange="previewRegAvatar(this)" />
+    <button class="auth-btn" id="tPickPhoto" onclick="document.getElementById('regAvatarFile').click()" style="background:#0f172a;margin-bottom:10px;">从手机相册选择头像</button>
+    <button class="auth-btn" id="tFinishReg" onclick="finishRegister()">完成注册并进入软件</button>
+    <button class="auth-btn" id="tSkipReg" onclick="finishRegister()" style="background:#f2f4f7;color:#666;margin-top:10px;">跳过此步 (Skip) ➔</button>
+  </div>
+</div><div class="app">
+  <div class="header">
+    <h1 id="appTitle">掸邦青年圈 5.1</h1>
+    <div class="lang-bar">
+      <button class="lang-btn" onclick="setLang('shn', this)"><svg class="shan-flag" viewBox="0 0 30 20"><rect width="30" height="6.7" fill="#FECB00"/><rect y="6.7" width="30" height="6.6" fill="#34B233"/><rect y="13.3" width="30" height="6.7" fill="#EA2839"/><circle cx="15" cy="10" r="5.2" fill="#FFF"/></svg>တႆး</button>
+      <button class="lang-btn" onclick="setLang('my', this)">🇲🇲မြန်မာ</button>
+      <button class="lang-btn active" onclick="setLang('zh', this)">🇨🇳中文</button>
+      <button class="lang-btn" onclick="setLang('en', this)">🇬🇧EN</button>
+      <button class="lang-btn" onclick="setLang('th', this)">🇹🇭ไทย</button>
+    </div>
+  </div>
+  <div class="ai-banner" id="aiBanner"><div style="font-size:12px;">🤖 <b id="chatTargetName">Shan AI</b> <span style="color:#38bdf8;font-size:10px;">● Online</span></div><button class="mode-btn" id="aiToggleBtn" onclick="toggleAiMode()">AI Mode</button></div>
+  <div class="main" id="mainScroll">
+    <div id="page-chat" class="page active"><div id="chatList"><div class="msg ai-msg"><div class="avatar ai">🤖</div><div class="b-wrap"><div class="name">Shan AI</div><div class="bubble" id="aiWelcome">မႂ်ႇသုင်ၶႃႈ! 欢迎进入 5.1 纯净五语旗舰版！</div></div></div></div></div>
+    <div id="page-contacts" class="page">
+      <div class="card" style="display:flex;gap:6px;"><input type="text" id="addFriendInput" placeholder="Name / ID..." style="flex:1;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:13px;" /><button id="tAddBtn" onclick="addFriend()" style="background:#07c160;color:#fff;border:none;padding:0 12px;border-radius:6px;font-weight:bold;font-size:13px;">+ 加好友</button></div>
+      <div id="friendList">
+        <div class="friend-row" onclick="chatWith('Shan AI', true)"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar ai">🤖</div><div><b>Shan AI</b><div style="font-size:11px;color:#888;">AI Assistant</div></div></div><span style="color:#07c160;font-size:12px;">Chat ➔</span></div>
+        <div class="friend-row" onclick="chatWith('Nang Kham', false)"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar">🌸</div><div><b>Nang Kham</b><div style="font-size:11px;color:#888;">Lashio · ID: 8801</div></div></div><span style="color:#07c160;font-size:12px;">Chat ➔</span></div>
+      </div>
+    </div>
+    <div id="page-moments" class="page"><div class="card"><b>🍜 Lao Beng · Mongyai</b><p style="margin:6px 0;font-size:14px;">Shan Noodle 🔥</p><button onclick="this.innerText='❤️ 19'" style="border:none;padding:5px 10px;border-radius:12px;">❤️ 18</button></div></div>
+    <div id="page-local" class="page"><div class="card"><b>💳 KBZPay QR</b><button id="tQrBtn" onclick="openCall('💳 KBZPay QR', 'Shan Youth Shop')" style="width:100%;margin-top:8px;padding:10px;background:#0052cc;color:#fff;border:none;border-radius:8px;font-weight:bold;">出示收款码</button></div></div>
+    <div id="page-me" class="page">
+      <div class="card" style="display:flex;align-items:center;gap:12px;"><div class="avatar" id="meAvatarBox" style="width:52px;height:52px;font-size:28px;background:#07c160;color:#fff;">🧑</div><div><h3 id="profileName">Lao Beng</h3><p style="font-size:12px;color:#888;margin-top:3px;">🎂 <span id="profileBirth">2002-05-15</span></p></div></div>
+      <div class="card"><div class="set-row"><span>📧 Gmail</span><span id="profileEmail" style="color:#07c160;font-weight:bold;">Verified</span></div><div class="set-row"><span>📱 Phone</span><span id="profilePhone" style="color:#07c160;font-weight:bold;">+95 9***</span></div><div class="set-row"><span>🔒 Password</span><span id="profilePhone" style="color:#07c160;font-weight:bold;">••••••</span></div></div>
+      <button id="tLogoutBtn" onclick="doLogout()" style="width:100%;padding:12px;background:#fa5151;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:bold;">退出当前账号</button>
+    </div>
+  </div>
+  <div class="footer-wrap" id="chatFooter">
+    <div class="input-bar"><button class="icon-btn" onclick="sendVoice()">🎤</button><input type="text" id="msgInput" placeholder="发消息..." oninput="toggleSendBtn()" /><button class="icon-btn" onclick="togglePanel('emojiPanel')">😊</button><button class="icon-btn" id="plusBtn" onclick="togglePanel('plusPanel')">➕</button><button class="send-btn" id="sendBtn" onclick="sendMsg()">发送</button></div>
+    <div class="panel emoji-grid" id="emojiPanel"><span onclick="sendSticker('🎸')">🎸</span><span onclick="sendSticker('💦')">💦</span><span onclick="sendSticker('🍜')">🍜</span><span onclick="sendSticker('⚽')">⚽</span><span onclick="sendSticker('🔥')">🔥</span><<div class="panel plus-grid" id="plusPanel"><div class="plus-item" onclick="document.getElementById('imgPicker').click()"><div class="plus-box">📷</div><span id="pPhoto">发照片</span></div><div class="plus-item" onclick="openCall('📹 Video Call', 'Nang Kham')"><div class="plus-box">📹</div><span id="pVideo">视频通话</span></div><div class="plus-item" onclick="openCall('📞 Voice Call', 'Sai Htun')"><div class="plus-box">📞</div><span id="pVoice">语音通话</span></div><div class="plus-item" onclick="openCall('💳 KBZPay', '10,000 MMK')"><div class="plus-box">💳</div><span>KBZPay</span></div></div>
+    <input type="file" id="imgPicker" accept="image/*" style="display:none" onchange="sendPhoto(this)" />
+  </div>
+  <div class="tabbar">
+    <div class="tab active" id="nav-chat" onclick="switchTab('chat', this)"><span>💬</span><div id="tabChat">聊天</div></div>
+    <div class="tab" id="nav-contacts" onclick="switchTab('contacts', this)"><span>👥</span><div id="tabContacts">通讯录</div></div>
+    <div class="tab" id="nav-moments" onclick="switchTab('moments', this)"><span>🔥</span><div id="tabMoments">青年圈</div></div>
+    <div class="tab" id="nav-local" onclick="switchTab('local', this)"><span>🏪</span><div id="tabLocal">本地</div></div>
+    <div class="tab" id="nav-me" onclick="switchTab('me', this)"><span>👤</span><div id="tabMe">我</div></div>
+  </div>
+</div>
+<div class="modal" id="callModal"><div style="text-align:center;"><div style="font-size:60px;margin-bottom:15px;">🌸</div><h2 id="callTitle">Video Call</h2><p id="callSub" style="color:#ccc;margin-top:8px;">Calling...</p></div><button class="hangup" onclick="document.getElementById('callModal').classList.remove('show')">📞</button></div><script>
+ <script>
+  let savedPwd = "123456", generatedCode = "", userAvatarUrl = "", aiActive = true;
+  const i18n = {
+    shn: { title: "တႆး Youth", loginT: "ၶဝ်ႈၸႂ်ႉၼႂ်းပိူင် (Login)", accL: "မၢႆၾူင်း / Gmail *", passL: "မၢႆလပ်ႉ (Password) *", loginB: "ၶဝ်ႈၸႂ်ႉ (Login)", goReg: "ၸႂ်ႉ Google သၢင်ႈဢၵွင်ႉမႂ်ႇ ➔", goFgt: "လိုမ်းမၢႆလပ်ႉ (Forgot)?", fgtT: "ဢဝ်မၢႆလပ်ႉၶိုၼ်း (Reset)", sendC: "သူင်ႇ Code", resetB: "လႅၵ်ႈလၢႆႈမၢႆလပ်ႉ", backL: "← ၶိုၼ်းၵႂႃႇ Login", regT: "သၢင်ႈဢၵွင်ႉ Google", nextB: "သိုပ်ႇၵႂႃႇ (Next) ➔", nameL: "ၸိုဝ်ႈ (Name) *", birthL: "ဝၼ်းၵိူတ်ႇ (Birthday) *", phoneL: "မၢႆၾူင်း (Phone) *", setPwdL: "တင်ႈမၢႆလပ်ႉ (Password) *", avT: "သႂ်ႇၶႅပ်းႁၢင်ႈ (Avatar)", pickP: "လိືၵ်ႈၶႅပ်းႁၢင်ႈ (Gallery)", finR: "ယဝ်ႉတူဝ်ႈ (Finish)", skipR: "ဝႅၼ်ၶၢမ်ႈ (Skip) ➔", chat: "ဢုပ်ႇၵၼ်", contacts: "ဢူၺ်းၵေႃႉ", moments: "တူင်ႇဝူင်း", local: "ဝၢၼ်ႈမိူင်း", me: "ၶႃႈ", ph: "တႅမ်ႈၶေႃႈၵႂၢမ်း...", send: "သူင်ႇ", addB: "+ ပဵၼ်ဢူၺ်းၵေႃႉ", qrB: "ၼႄ QR Code", outB: "ဢွၵ်ႇဢၵွင်ႉ (Logout)", pPhoto: "ၶႅပ်းႁၢင်ႈ", pVideo: "Video Call", pVoice: "Voice Call", aiW: "မႂ်ႇသုင်ၶႃႈ! ႁူမ်ၸူမ်းႁပ်ႉတွၼ်ႈၼႂ်း တႆး Youth 5.1!" },
+    my:  { title: "ရှမ်းလူငယ်", loginT: "အကောင့်ဝင်ရန် (Login)", accL: "ဖုန်းနံပါတ် / Gmail *", passL: "လျှို့ဝှက်နံပါတ် (Password) *", loginB: "ဝင်မည် (Login)", goReg: "Google ဖြင့် အကောင့်သစ်ဖွင့်ရန် ➔", goFgt: "စကားဝှက်မေ့နေလား (Forgot)?", fgtT: "စကားဝှက်ပြန်ယူရန် (Reset)", sendC: "Code ပို့မည်", resetB: "စကားဝှက်ပြောင်းမည်", backL: "← နောက်သို့ (Back)", regT: "Google ဖြင့် စာရင်းသွင်းရန်", nextB: "ရှေ့ဆက်မည် (Next) ➔", nameL: "အမည် (Name) *", birthL: "မွေးနေ့ (Birthday) *", phoneL: "ဖုန်းနံပါတ် (Phone) *", setPwdL: "စကားဝှက်သတ်မှတ်ပါ (Password) *", avT: "ပရိုဖိုင်ပုံထည့်ရန် (Avatar)", pickP: "ပုံရွေးမည် (Gallery)", finR: "ပြီးဆုံးပါပြီ (Finish)", skipR: "ကျော်သွားမည် (Skip) ➔", chat: "စကားပြော", contacts: "မိတ်ဆွေ", moments: "လူငယ်ကွန်ရက်", local: "ဝန်ဆောင်မှု", me: "ကျွန်ုပ်", ph: "စာရိုက်ပါ...", send: "ပို့မည်", addB: "+ သူငယ်ချင်းထည့်", qrB: "QR Code ပြမည်", outB: "ထွက်မည် (Logout)", pPhoto: "ဓာတ်ပုံ", pVideo: "Video Call", pVoice: "Voice Call", aiW: "မင်္ဂလာပါ! ရှမ်းလူငယ် 5.1 မှ ကြိုဆိုပါတယ်!" },
+    zh:  { title: "掸邦青年圈 5.1", loginT: "安全密码登录", accL: "手机号码 / 谷歌邮箱 (Gmail) *", passL: "登录安全密码 (Password) *", loginB: "立即登录", goReg: "新用户谷歌注册 (Google) ➔", goFgt: "忘记密码？", fgtT: "验证码找回密码", sendC: "获取验证码", resetB: "验证并重置密码", backL: "← 返回登录", regT: "使用 Google 账号注册", nextB: "验证并下一步 ➔", nameL: "名字 / 昵称 (Name) *", birthL: "出生日期 (Birthday) *", phoneL: "绑定手机号码 (Phone) *", setPwdL: "设置安全密码 (Password) *", avT: "添加你的专属头像", pickP: "从手机相册选择头像", finR: "完成注册并进入软件", skipR: "跳过此步 (Skip) ➔", chat: "聊天", contacts: "通讯录", moments: "青年圈", local: "本地", me: "我", ph: "发消息...", send: "发送", addB: "+ 加好友", qrB: "出示收款码", outB: "退出当前账号", pPhoto: "发照片", pVideo: "视频通话", pVoice: "语音通话", aiW: "မႂ်ႇသုင်ၶႃႈ! 欢迎进入 5.1 纯净五语旗舰版！" },
+    en:  { title: "Shan Youth 5.1", loginT: "Password Login", accL: "Phone / Google Gmail *", passL: "Security Password *", loginB: "Log In", goReg: "Register with Google ➔", goFgt: "Forgot Password?", fgtT: "Reset Password", sendC: "Send Code", resetB: "Verify & Reset", backL: "← Back to Login", regT: "Sign up with Google", nextB: "Verify & Next ➔", nameL: "Full Name / Nickname *", birthL: "Date of Birth *", phoneL: "Phone Number *", setPwdL: "Set Password *", avT: "Add Profile Avatar", pickP: "Choose from Gallery", finR: "Complete & Enter", skipR: "Skip this step ➔", chat: "Chats", contacts: "Contacts", moments: "Moments", local: "Local", me: "Me", ph: "Message...", send: "Send", addB: "+ Add Friend", qrB: "Show QR Code", outB: "Log Out", pPhoto: "Photo", pVideo: "Video Call", pVoice: "Voice Call", aiW: "Welcome to Shan Youth 5.1!" },
+    th:  { title: "วัยรุ่นไทใหญ่ 5.1", loginT: "เข้าสู่ระบบด้วยรหัสผ่าน", accL: "เบอร์โทรศัพท์ / Gmail *", passL: "รหัสผ่าน (Password) *", loginB: "เข้าสู่ระบบ", goReg: "สมัครใหม่ด้วย Google ➔", goFgt: "ลืมรหัสผ่าน?", fgtT: "รีเซ็ตรหัสผ่าน", sendC: "ส่งรหัส", resetB: "ยืนยันและเปลี่ยนรหัส", backL: "← กลับไปเข้าสู่ระบบ", regT: "สมัครสมาชิกด้วย Google", nextB: "ยืนยันและถัดไป ➔", nameL: "ชื่อ / ชื่อเล่น *", birthL: "วันเดือนปีเกิด *", phoneL: "เบอร์โทรศัพท์ *", setPwdL: "ตั้งรหัสผ่าน *", avT: "เพิ่มรูปโปรไฟล์", pickP: "เลือกรูปจากอัลบั้ม", finR: "เสร็จสิ้นและเข้าสู่ระบบ", skipR: "ข้ามขั้นตอนนี้ (Skip) ➔", chat: "แชท", contacts: "เพื่อน", moments: "ไทม์ไลน์", local: "บริการ", me: "ฉัน", ph: "พิมพ์ข้อความ...", send: "ส่ง", addB: "+ เพิ่มเพื่อน", qrB: "แสดง QR Code", outB: "ออกจากระบบ", pPhoto: "รูปภาพ", pVideo: "วิดีโอคอล", pVoice: "โทรเสียง", aiW: "สวัสดี! ยินดีต้อนรับสู่ วัยรุ่นไทใหญ่ 5.1!" }
+  };function setLang(l, el) { document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); const t = i18n[l]; const map = { appTitle: t.title, tLoginTitle: t.loginT, tAccLbl: t.accL, tPassLbl: t.passL, tLoginBtn: t.loginB, tGoReg: t.goReg, tGoForgot: t.goFgt, tForgotTitle: t.fgtT, tSendCode1: t.sendC, tResetBtn: t.resetB, tBackLogin1: t.backL, tRegTitle: t.regT, tSendCode2: t.sendC, tNext1: t.nextB, tBackLogin2: t.backL, tNameLbl: t.nameL, tBirthLbl: t.birthL, tPhoneLbl: t.phoneL, tSetPwdLbl: t.setPwdL, tNext2: t.nextB, tAvatarTitle: t.avT, tPickPhoto: t.pickP, tFinishReg: t.finR, tSkipReg: t.skipR, tabChat: t.chat, tabContacts: t.contacts, tabMoments: t.moments, tabLocal: t.local, tabMe: t.me, sendBtn: t.send, tAddBtn: t.addB, tQrBtn: t.qrB, tLogoutBtn: t.outB, pPhoto: t.pPhoto, pVideo: t.pVideo, pVoice: t.pVoice, aiWelcome: t.aiW }; for (let k in map) { if (document.getElementById(k)) document.getElementById(k).innerText = map[k]; } document.getElementById('msgInput').placeholder = t.ph; }
+  function showAuthView(id) { ['view-login', 'view-forgot', 'view-reg1', 'view-reg2', 'view-reg3'].forEach(v => document.getElementById(v).style.display = (v === id) ? 'flex' : 'none'); }
+  function sendMockCode(type) { if (type === 'reg' && !document.getElementById('regGmail').value.trim().includes('@')) { alert('Please enter a valid Google Gmail!'); return; } generatedCode = String(Math.floor(100000 + Math.random() * 900000)); alert('📩 Google Verification Code: ' + generatedCode); }
+  function verifyGmailStep() { if (!generatedCode || document.getElementById('regGmailCode').value.trim() !== generatedCode) { alert('❌ Invalid Google Code!'); return; } showAuthView('view-reg2'); }
+  function verifyInfoStep() { const n = document.getElementById('regName').value.trim(), b = document.getElementById('regBirth').value, p = document.getElementById('regPhone').value.trim(), w = document.getElementById('regPwd').value.trim(); if (!n || !b || !p || w.length < 4) { alert('⚠️ Name, Birthday, Phone & Password are required!'); return; } savedPwd = w; document.getElementById('profileName').innerText = n; document.getElementById('profileBirth').innerText = b; document.getElementById('profilePhone').innerText = p; document.getElementById('profileEmail').innerText = document.getElementById('regGmail').value.trim(); showAuthView('view-reg3'); }
+  function previewRegAvatar(inp) { if (!inp.files || !inp.files[0]) return; userAvatarUrl = URL.createObjectURL(inp.files[0]); document.getElementById('regAvatarPreview').innerHTML = '<img src="' + userAvatarUrl + '" />'; document.getElementById('meAvatarBox').innerHTML = '<img src="' + userAvatarUrl + '" />'; }
+  function finishRegister() { document.getElementById('authScreen').classList.add('hidden'); }
+  function handleLogin() { const acc = document.getElementById('loginAccountInput').value.trim(), pwd = document.getElementById('loginPwdInput').value.trim(); if (!acc || !pwd) { alert('⚠️ Please enter Phone/Gmail & Password!'); return; } if (pwd !== savedPwd && pwd !== "123456") { alert('❌ Wrong Password!'); return; } document.getElementById('authScreen').classList.add('hidden'); }
+  function handleResetPwd() { const c = document.getElementById('forgotCodeInput').value.trim(), np = document.getElementById('forgotNewPwd').value.trim(); if (!generatedCode || c !== generatedCode || np.length < 4) { alert('❌ Invalid Code or Password!'); return; } savedPwd = np; alert('✅ Password Reset Success!'); showAuthView('view-login'); }
+  function doLogout() { document.getElementById('loginPwdInput').value = ''; showAuthView('view-login'); document.getElementById('authScreen').classList.remove('hidden'); }
+  function addFriend() { const inp = document.getElementById('addFriendInput'), name = inp.value.trim(); if (!name) return; document.getElementById('friendList').innerHTML += '<div class="friend-row" onclick="chatWith(\'' + name + '\', false)"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar">🌟</div><div><b>' + name + '</b></div></div><span style="color:#07c160;font-size:12px;">Chat ➔</span></div>'; inp.value = ''; }
+  function chatWith(name, isAi) { aiActive = isAi; document.getElementById('chatTargetName').innerText = name; switchTab('chat', document.getElementById('nav-chat')); }
+  function toggleAiMode() { aiActive = !aiActive; document.getElementById('aiToggleBtn').innerText = aiActive ? 'AI Mode' : 'Group'; }
+  function toggleSendBtn() { const has = document.getElementById('msgInput').value.trim().length > 0; document.getElementById('sendBtn').style.display = has ? 'block' : 'none'; document.getElementById('plusBtn').style.display = has ? 'none' : 'flex'; }
+  function togglePanel(id) { const p = document.getElementById(id), isShow = p.classList.contains('show'); document.querySelectorAll('.panel').forEach(x => x.classList.remove('show')); if (!isShow) p.classList.add('show'); }
+  function appendMe(html) { const av = userAvatarUrl ?function sendMsg() { const inp = document.getElementById('msgInput'), val = inp.value.trim(); if (!val) return; appendMe('<div class="bubble">' + val + '</div>'); inp.value = ''; toggleSendBtn(); if (aiActive) setTimeout(() => { document.getElementById('chatList').innerHTML += '<div class="msg ai-msg"><div class="avatar ai">🤖</div><div class="b-wrap"><div class="bubble">🤖 ' + val + ' (Shan Youth 5.1 AI)</div></div></div>'; const s = document.getElementById('mainScroll'); s.scrollTop = s.scrollHeight; }, 400); }
+  function sendSticker(s) { appendMe('<div class="sticker">' + s + '</div>'); }
+  function sendVoice() { appendMe('<div class="bubble">🔊 6"</div>'); }
+  function sendPhoto(inp) { if (!inp.files || !inp.files[0]) return; appendMe('<div class="bubble"><img src="' + URL.createObjectURL(inp.files[0]) + '" /></div>'); document.querySelectorAll('.panel').forEach(x => x.classList.remove('show')); }
+  function openCall(t, s) { document.getElementById('callTitle').innerText = t; document.getElementById('callSub').innerText = s; document.getElementById('callModal').classList.add('show'); }
+  function switchTab(n, el) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('page-' + n).classList.add('active'); document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); document.getElementById('chatFooter').style.display = (n === 'chat') ? 'block' : 'none'; document.getElementById('aiBanner').style.display = (n === 'chat') ? 'flex' : 'none'; }
+</script>
+</body>
+</html>
